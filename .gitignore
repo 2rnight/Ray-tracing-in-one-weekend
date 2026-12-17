@@ -1,0 +1,26 @@
+# Local build products
+/build/
+/cmake-build-*/
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# Generated render output
+/output/*
+# 忽略编译出来的可执行程序
+*.exe
+*.out
+
+# 忽略临时编译产物
+*.o
+*.obj
+
+# 忽略渲染出来的庞大图片
+*.ppm
+output/
+
+# 忽略编辑器本地个人配置（可选，推荐忽略）
+.vscode/
+.zed/

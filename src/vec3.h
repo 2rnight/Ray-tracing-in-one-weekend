@@ -1,0 +1,95 @@
+#pragma once
+#include<stdexcept>
+#include<cmath>
+#include<iostream>
+
+
+class vec3{
+private:
+    double x_;
+    double y_;
+    double z_;
+public:
+    vec3(double x, double y, double z):x_(x),y_(y),z_(z){}
+    vec3():x_(0),y_(0),z_(0){}
+
+    double x() const { return x_; }
+    double y() const { return y_; }
+    double z() const { return z_; }
+
+    double& operator[](int i){
+        if(i==0) return x_;
+        else if(i==1) return y_;
+        else if(i==2) return z_;
+        else throw std::out_of_range("Index out of range");
+    }
+    double operator[](int i) const{
+        if(i==0) return x_;
+        else if(i==1) return y_;
+        else if(i==2) return z_;
+        else throw std::out_of_range("Index out of range");
+    }
+    vec3 operator-() const { return vec3(-x_, -y_, -z_); }
+
+    double length() const { return std::sqrt(x_*x_ + y_*y_ + z_*z_); }
+    double length_squared() const { return x_*x_ + y_*y_ + z_*z_; }
+
+
+
+};
+    using point3 = vec3;   // 3D point
+    using color = vec3;    // RGB color
+
+    inline vec3 operator+(const vec3& u, const vec3& v){
+        return vec3(u.x() + v.x(), u.y() + v.y(), u.z() + v.z());
+    }
+    inline vec3 operator-(const vec3& u, const vec3& v){
+        return vec3(u.x() - v.x(), u.y() - v.y(), u.z() - v.z());
+    }
+    inline vec3 operator*(const vec3& u, const vec3& v){
+        return vec3(u.x() * v.x(), u.y() * v.y(), u.z() * v.z());
+    }
+    inline vec3 operator*(double t, const vec3& v){
+        return vec3(t*v.x(), t*v.y(), t*v.z());
+    }
+    inline vec3 operator*(const vec3& v, double t){
+        return t * v;
+    }
+    inline vec3 operator/(const vec3& v, double t){
+        if(t == 0) throw std::invalid_argument("Division by zero");
+        return (1/t) * v;
+    }
+    inline vec3 operator+=(vec3& u, const vec3& v){
+        u = u + v;
+        return u;
+    }
+    inline vec3 operator-=(vec3& u, const vec3& v){
+        u = u - v;
+        return u;
+    }
+    inline vec3 operator*=(vec3& u, double t){
+        u = u * t;
+        return u;
+    }
+    inline vec3 operator/=(vec3& u, double t){
+        u = u / t;
+        return u;
+    }
+    inline double dot(const vec3& u, const vec3& v){
+        return u.x() * v.x() + u.y() * v.y() + u.z() * v.z();
+    }
+    inline vec3 cross(const vec3& u, const vec3& v){
+        return vec3(u.y() * v.z() - u.z() * v.y(),
+                    u.z() * v.x() - u.x() * v.z(),
+                    u.x() * v.y() - u.y() * v.x());
+    }
+
+    inline std::ostream& operator<<(std::ostream& out, const vec3& v){
+        out << v.x() << " " << v.y() << " " << v.z();
+        return out;
+    }
+    inline vec3 unit_vector(const vec3& v)  {
+        double len = v.length();
+        if(len == 0) throw std::invalid_argument("Zero length vector");
+        return v / len;
+    }
