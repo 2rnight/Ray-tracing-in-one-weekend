@@ -23,8 +23,19 @@ inline void write_color(std::ostream& out,const color& pixel_color){
 
 
 }
+inline bool hit_sphere(const point3 center, double radius, ray r){
+    auto oc = center - r.origin();
+    auto a = dot(r.direction(), r.direction());
+    auto b = -2 * dot(r.direction(), oc);
+    auto c = dot(oc, oc) - radius*radius;
+    return (b*b - 4*a*c)>0;
+
+}
 
 inline color ray_color(const ray& r){
+    if (hit_sphere(point3(0,0,-1), 0.5,  r)) {
+        return color(1,0,0);
+    }
     vec3 unit = unit_vector(r.direction());
     auto a = 0.5 * (unit.y()+1);
     return (1.0-a)*color(1.0,1.0,1.0)+ a*color(0,0,1.0);
