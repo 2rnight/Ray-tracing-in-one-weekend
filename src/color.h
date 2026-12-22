@@ -4,6 +4,8 @@
 
 #include "ray.h"
 #include "vec3.h"
+#include <cmath>
+#include <ctime>
 #include <iostream>
 #include <ostream>
 
@@ -23,18 +25,26 @@ inline void write_color(std::ostream& out,const color& pixel_color){
 
 
 }
-inline bool hit_sphere(const point3 center, double radius, ray r){
+inline double hit_sphere(const point3 center, double radius, ray r){
     auto oc = center - r.origin();
     auto a = dot(r.direction(), r.direction());
-    auto b = -2 * dot(r.direction(), oc);
+    auto h = dot(r.direction(), oc);
     auto c = dot(oc, oc) - radius*radius;
-    return (b*b - 4*a*c)>0;
+    auto tmp = (h*h - a*c);
+    if (tmp < 0){
+        return -1.0;
+    }
+    else {
+    return (h - std::sqrt(tmp)) /a;
+    }
 
 }
 
 inline color ray_color(const ray& r){
-    if (hit_sphere(point3(0,0,-1), 0.5,  r)) {
-        return color(1,0,0);
+    double t = hit_sphere(point3(0,0,-1), 0.5,  r);
+    if (t > 0) {
+        vec3 n = unit_vector(r.at(t) - vec3(0,0,-1));
+        return 0.5*color(n.x()+1,n.y()+1,n.z()+1);
     }
     vec3 unit = unit_vector(r.direction());
     auto a = 0.5 * (unit.y()+1);
