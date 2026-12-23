@@ -12,6 +12,8 @@ color ray_color(const ray& r,const hittable_list& world){
     if(world.hit(r, interval(0, infinity), tmp_record)){
         return 0.5 * (color(1,1,1)+tmp_record.normal);
     }
+
+    
     vec3 unit = unit_vector(r.direction());
     auto a = 0.5 * (unit.y()+1);
     return (1.0-a)*color(1.0,1.0,1.0)+ a*color(0,0,1.0);
@@ -25,6 +27,8 @@ int main(){
     
     camera cam;
     cam.rander(world);
-    
+    cam.image_width = 400;
+    cam.aspect_radio = 16.0/9.0;
+
     return 0;
 }

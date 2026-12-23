@@ -8,7 +8,7 @@
 #include <ctime>
 #include <iostream>
 #include <ostream>
-
+#include "interval.h"
 
 using color = vec3;
 
@@ -17,9 +17,10 @@ inline void write_color(std::ostream& out,const color& pixel_color){
     auto g = pixel_color.y();
     auto b = pixel_color.z();
 
-    int rint = int(255.999*r);
-    int gint = int(255.999*g);
-    int bint = int(255.999*b);
+    interval validrange = interval(0,0.999);
+    int rint = int(256*validrange.clamp(r));
+    int gint = int(256*validrange.clamp(g));
+    int bint = int(256*validrange.clamp(b));
 
     out<< rint << " " << gint << " " << bint << "\n";
 
