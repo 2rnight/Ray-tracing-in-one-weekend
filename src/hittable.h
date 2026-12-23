@@ -1,5 +1,6 @@
 #pragma once
 
+#include "interval.h"
 #include "ray.h"
 #include "vec3.h"
 
@@ -20,5 +21,5 @@ class hittable{
     public:
         virtual ~hittable() = default;
 
-        virtual bool hit(const ray& r, double ray_tmin , double ray_tmax ,hit_record& record )const = 0;
+        virtual bool hit(const ray& r, interval ray_t ,hit_record& record )const = 0;
 };

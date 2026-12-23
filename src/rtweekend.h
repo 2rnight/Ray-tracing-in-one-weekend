@@ -25,5 +25,6 @@ inline double degrees_to_radians(double degrees) {
 #include "vec3.h"
 #include "color.h"
 #include "ray.h"
+#include "interval.h"
 
 

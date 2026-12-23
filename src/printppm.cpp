@@ -1,3 +1,4 @@
+#include "interval.h"
 #include "rtweekend.h"
 #include "hittable.h"
 #include "hittable_list.h"
@@ -8,7 +9,7 @@
 
 color ray_color(const ray& r,const hittable_list& world){
     hit_record tmp_record;
-    if(world.hit(r, 0, infinity, tmp_record)){
+    if(world.hit(r, interval(0, infinity), tmp_record)){
         return 0.5 * (color(1,1,1)+tmp_record.normal);
     }
     vec3 unit = unit_vector(r.direction());
