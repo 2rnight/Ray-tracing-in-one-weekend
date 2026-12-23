@@ -1,7 +1,21 @@
-#include <iostream>
-#include "color.h"
+#include "rtweekend.h"
+#include "hittable.h"
+#include "hittable_list.h"
+#include "sphere.h"
 #include "vec3.h"
-#include "ray.h"
+#include <memory>
+
+
+color ray_color(const ray& r,const hittable_list& world){
+    hit_record tmp_record;
+    if(world.hit(r, 0, infinity, tmp_record)){
+        return 0.5 * (color(1,1,1)+tmp_record.normal);
+    }
+    vec3 unit = unit_vector(r.direction());
+    auto a = 0.5 * (unit.y()+1);
+    return (1.0-a)*color(1.0,1.0,1.0)+ a*color(0,0,1.0);
+}
+
 int main(){
 
     int image_width = 400;
@@ -9,6 +23,11 @@ int main(){
     int image_height = int(image_width/aspect_radio);
     image_height = (image_height < 1) ? 1 : image_height;
 
+    hittable_list world;
+    world.add(std::make_shared<sphere>(point3(0,0,-1),0.5));
+    world.add(std::make_shared<sphere>(point3(0,-100.5,-1),100));
+    
+    
 
     point3 eye = point3(0,0,0);
     auto view_height =2.0 ;
@@ -38,7 +57,7 @@ int main(){
 
             ray r =ray(eye, raydirection);
 
-            color c= ray_color(r);
+            color c= ray_color(r , world);
 
             write_color(std::cout,c);
         }

@@ -3,12 +3,12 @@
 #include "vec3.h"
 #include <cmath>
 
-class sphere: hittable{
+class sphere: public hittable{
     
     public:
-        sphere(point3 c , double radius):center(c),radius(std::fmax(0,radius)){};
+        sphere(point3 c , double r):center(c),radius(std::fmax(0,r)){};
 
-        bool hit(ray r ,double tmin ,double tmax ,hit_record record){
+        bool hit(const ray& r ,double tmin ,double tmax ,hit_record& record)const override{
             auto oc = center - r.origin();
             auto a = dot(r.direction(), r.direction());
             auto h = dot(r.direction(), oc);
