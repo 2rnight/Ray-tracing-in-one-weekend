@@ -1,4 +1,6 @@
 #pragma once
+#include "rtweekend.h"
+#include <cstdlib>
 #include<stdexcept>
 #include<cmath>
 #include<iostream>
@@ -34,6 +36,13 @@ public:
     double length() const { return std::sqrt(x_*x_ + y_*y_ + z_*z_); }
     double length_squared() const { return x_*x_ + y_*y_ + z_*z_; }
 
+    static vec3 random(){
+        return vec3(random_double(),random_double(),random_double());
+    }
+
+    static vec3 random(double min,double max){
+        return vec3(random_double(min,max),random_double(min,max),random_double(min,max));
+    }
 
 
 };
@@ -92,4 +101,18 @@ public:
         double len = v.length();
         if(len == 0) throw std::invalid_argument("Zero length vector");
         return v / len;
+    }
+    inline vec3 random_unit_vector(){
+        while(true){
+            auto p = vec3::random(-1,1);
+            auto plens = p.length_squared();
+            if(1e-160<plens&&plens<=1) return p/std::sqrt(plens);
+        }
+    }
+    inline vec3 random_on_hemisphere(const vec3& normal){
+        vec3 tmp = random_unit_vector();
+        if(dot(tmp,normal)<0){
+            tmp = -tmp;
+        }
+        return tmp;
     }
