@@ -12,13 +12,13 @@ class interval{
         double size()const{
             return max-min;
         }
-        
+
         bool contains(double x)const{
-            return min<x&&x<max;
+            return min<=x&&x<=max;
         }
 
         bool surrounds(double x)const{
-            return min<=x&&x<=max;
+            return min<x&&x<max;
         }
 
         double clamp(double x){

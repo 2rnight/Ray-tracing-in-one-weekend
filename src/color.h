@@ -4,9 +4,6 @@
 
 #include "ray.h"
 #include "vec3.h"
-#include <cmath>
-#include <ctime>
-#include <iostream>
 #include <ostream>
 #include "interval.h"
 

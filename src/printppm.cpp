@@ -29,6 +29,6 @@ int main(){
     cam.rander(world);
     cam.image_width = 400;
     cam.aspect_radio = 16.0/9.0;
-
+    cam.sample_per_pixel = 100;
     return 0;
 }

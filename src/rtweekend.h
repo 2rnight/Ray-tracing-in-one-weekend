@@ -32,9 +32,5 @@ inline double random_double(double min, double max){
 
 
 // 常用头文件
-#include "vec3.h"
-#include "color.h"
-#include "ray.h"
-#include "interval.h"
 
 

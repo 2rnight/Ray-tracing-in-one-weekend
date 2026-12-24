@@ -3,12 +3,15 @@
 #include "hittable.h"
 #include "interval.h"
 #include "ray.h"
+#include "rtweekend.h"
 #include "vec3.h"
+#include "color.h"
 
 class camera{
     public:
         int image_width = 400;
         double aspect_radio = 16.0/9.0;
+        int sample_per_pixel = 10;
 
         void rander(const hittable& world){
             initialize();
@@ -21,13 +24,12 @@ class camera{
                 std::clog << "\rScanlines remaining: " << (image_height - i) << ' ' << std::flush;
 
                 for (int j =0 ; j< image_width;j++){
-                    auto pixelloc = pixel00loc + pixel_height*i +pixel_width*j;
 
-                    auto raydirection = pixelloc -eye;
-
-                    ray r =ray(eye, raydirection);
-
-                    color c= ray_color(r , world);
+                    color c = color(0,0,0);
+                    for (int samplecount = 0;samplecount < sample_per_pixel ; samplecount++) {
+                        ray r = get_ray(i, j);
+                        c += ray_color(r, world)*pixel_sample_scale;
+                    }
 
                     write_color(std::cout,c);
                 }
@@ -40,10 +42,12 @@ class camera{
         vec3 pixel_height;
         vec3 pixel_width;
         point3 eye;
+        double pixel_sample_scale;
 
         void initialize(){
             image_height = int(image_width/aspect_radio);
             image_height = (image_height < 1) ? 1 : image_height;
+            pixel_sample_scale = 1.0/sample_per_pixel;
 
             eye = point3(0,0,0);
             auto view_height =2.0 ;
@@ -57,6 +61,16 @@ class camera{
             pixel_width = viewport_u / image_width;
             pixel_height = viewport_v / image_height;
             pixel00loc = viewport_upper_left+ pixel_height/2 + pixel_width/2;
+        }
+        ray get_ray(int i,int j){
+            vec3 offset = sample_square();
+            vec3 sample = pixel00loc + (i+offset.x())*pixel_width + (j+offset.y())*pixel_height;
+            vec3 d = sample - eye;
+            return ray(eye,d);
+        }
+
+        vec3 sample_square() const{
+            return vec3(random_double()-0.5,random_double()-0.5,0);
         }
 
         color ray_color(const ray& r ,const hittable& world)const{
