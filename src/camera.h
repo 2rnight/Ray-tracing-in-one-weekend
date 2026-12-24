@@ -20,10 +20,10 @@ class camera{
             std::cout << image_width << " " << image_height << "\n";
             std::cout << 255 << "\n";
 
-            for (int i =0 ; i< image_height;i++){
-                std::clog << "\rScanlines remaining: " << (image_height - i) << ' ' << std::flush;
+            for (int j =0 ; j< image_height;j++){
+                std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
 
-                for (int j =0 ; j< image_width;j++){
+                for (int i =0 ; i< image_width;i++){
 
                     color c = color(0,0,0);
                     for (int samplecount = 0;samplecount < sample_per_pixel ; samplecount++) {
