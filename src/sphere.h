@@ -1,6 +1,7 @@
 #pragma once
 #include "hittable.h"
 #include "interval.h"
+#include "rtweekend.h"
 #include "vec3.h"
 #include <cmath>
 
@@ -29,14 +30,15 @@ class sphere: public hittable{
                 }
             }
 
-            
             record.t = root;
             record.p = r.at(root);
             auto outward_normal = (record.p - center) / radius;
             record.set_face_normal(r, outward_normal);
+            record.mat = mat;
             return true;
         };
     private:
         point3 center;
         double radius;
+        shared_ptr<material> mat;
 };

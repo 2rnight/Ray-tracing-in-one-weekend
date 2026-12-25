@@ -36,6 +36,11 @@ public:
     double length() const { return std::sqrt(x_*x_ + y_*y_ + z_*z_); }
     double length_squared() const { return x_*x_ + y_*y_ + z_*z_; }
 
+    bool near_zero() const{
+        double s = 1e-8;
+        return std::fabs(x_)< s && std::fabs(y_) < s && std::fabs(z_) < s;
+    }
+
     static vec3 random(){
         return vec3(random_double(),random_double(),random_double());
     }
@@ -115,4 +120,7 @@ public:
             tmp = -tmp;
         }
         return tmp;
+    }
+    inline vec3 reflect(const vec3& v,const vec3& n){
+        return v-2*dot(v,n)*n;
     }

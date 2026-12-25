@@ -6,6 +6,7 @@
 #include "rtweekend.h"
 #include "vec3.h"
 #include "color.h"
+#include "material.h"
 
 class camera{
     public:
@@ -80,8 +81,12 @@ class camera{
             }
             hit_record tmp_record;
             if(world.hit(r, interval(0.001, infinity), tmp_record)){
-                vec3 d = random_unit_vector()+ tmp_record.normal;
-                return 0.5 * (ray_color(ray(tmp_record.p,d),depth-1, world));
+                ray scattered;
+                color attenuation;
+                if (tmp_record.mat->scatter(r, tmp_record, attenuation, scattered)) {
+                    return attenuation*ray_color(scattered, depth-1, world);
+                }
+                return color(0,0,0);
             }
             vec3 unit = unit_vector(r.direction());
             auto a = 0.5 * (unit.y()+1);
