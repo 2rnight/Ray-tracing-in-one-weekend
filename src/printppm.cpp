@@ -26,9 +26,11 @@ int main(){
     world.add(std::make_shared<sphere>(point3(0,-100.5,-1),100));
     
     camera cam;
-    cam.rander(world);
     cam.image_width = 400;
     cam.aspect_radio = 16.0/9.0;
     cam.sample_per_pixel = 100;
+    cam.max_depth = 10;
+    cam.rander(world);
+
     return 0;
 }

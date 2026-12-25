@@ -12,6 +12,7 @@ class camera{
         int image_width = 400;
         double aspect_radio = 16.0/9.0;
         int sample_per_pixel = 10;
+        int max_depth = 10;
 
         void rander(const hittable& world){
             initialize();
@@ -28,7 +29,7 @@ class camera{
                     color c = color(0,0,0);
                     for (int samplecount = 0;samplecount < sample_per_pixel ; samplecount++) {
                         ray r = get_ray(i, j);
-                        c += ray_color(r, world)*pixel_sample_scale;
+                        c += ray_color(r,max_depth ,world)*pixel_sample_scale;
                     }
 
                     write_color(std::cout,c);
@@ -73,14 +74,18 @@ class camera{
             return vec3(random_double()-0.5,random_double()-0.5,0);
         }
 
-        color ray_color(const ray& r ,const hittable& world)const{
+        color ray_color(const ray& r ,const int depth ,const hittable& world)const{
+            if(depth < 0){
+                return color(0,0,0);
+            }
             hit_record tmp_record;
-            if(world.hit(r, interval(0, infinity), tmp_record)){
-                return 0.5 * (color(1,1,1)+tmp_record.normal);
+            if(world.hit(r, interval(0.001, infinity), tmp_record)){
+                vec3 d = random_unit_vector()+ tmp_record.normal;
+                return 0.5 * (ray_color(ray(tmp_record.p,d),depth-1, world));
             }
             vec3 unit = unit_vector(r.direction());
             auto a = 0.5 * (unit.y()+1);
-            return (1.0-a)*color(1.0,1.0,1.0)+ a*color(0,0,1.0);
+            return (1.0-a)*color(1.0,1.0,1.0)+ a*color(0.5,0.7,1.0);
         }
         
 };
