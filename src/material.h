@@ -20,7 +20,7 @@ class material{
 };
 class lambertian : public material{
     public:
-        lambertian(const color& albedo):albedo(albedo){}
+        lambertian(const color& albedo_):albedo(albedo_){}
 
         bool scatter(
             const ray& ray_in,
@@ -43,7 +43,8 @@ class lambertian : public material{
 
 class metal : public material{
     public:
-        metal(const color& albedo):albedo(albedo){}
+        metal(const color& albedo_,
+              const double& fuzz_):albedo(albedo_),fuzz(fuzz_){}
 
         bool scatter(
             const ray& ray_in,
@@ -51,12 +52,14 @@ class metal : public material{
             color& attenuation,
             ray& scattered)const override
         {
-            auto d = reflect(ray_in.direction(), record.normal);
+            auto tmpd = reflect(ray_in.direction(), record.normal);
+            auto d = unit_vector(tmpd)+random_unit_vector()*fuzz;
             scattered = ray(record.p,d);
             attenuation = albedo;
-            return true;
+            return (dot(scattered.direction(), record.normal) > 0);
         }
 
     private:
         color albedo;
+        double fuzz;
 };

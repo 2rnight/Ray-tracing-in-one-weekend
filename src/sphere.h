@@ -4,11 +4,14 @@
 #include "rtweekend.h"
 #include "vec3.h"
 #include <cmath>
+#include <memory>
 
 class sphere: public hittable{
     
     public:
-        sphere(point3 c , double r):center(c),radius(std::fmax(0,r)){};
+        sphere(point3 c,
+               double r,
+               shared_ptr<material> m):center(c),radius(std::fmax(0,r)),mat(m){};
 
         bool hit(const ray& r ,interval ray_t ,hit_record& record)const override{
             auto oc = center - r.origin();
