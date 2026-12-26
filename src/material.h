@@ -9,10 +9,10 @@ class material{
         virtual ~material() = default;
 
         virtual bool scatter(
-            const ray& ray_in,
-            const hit_record& record,
-            color& attenuation,
-            ray& scattered)const
+            const ray& /* ray_in */,
+            const hit_record& /* record */,
+            color& /* attenuation */,
+            ray& /* scattered */)const
         {
             return false;
         }
@@ -23,7 +23,7 @@ class lambertian : public material{
         lambertian(const color& albedo_):albedo(albedo_){}
 
         bool scatter(
-            const ray& ray_in,
+            const ray& /* ray_in */,
             const hit_record& record,
             color& attenuation,
             ray& scattered)const override
