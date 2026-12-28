@@ -61,17 +61,17 @@ class camera{
 
 
             eye = lookfrom;
-            auto focal_length = 1.0;
+            auto focal_length = (lookat-lookfrom).length();
             auto theta = degrees_to_radians(vfov);
             auto view_height =2*std::tan(theta/2)*focal_length;
             auto view_width = view_height * (double(image_width) / image_height);
             
-            w = unit_vector(lookat - lookfrom);
-            u = unit_vector(cross(w, vup));
-            v = cross(u, w);
+            w = unit_vector(lookfrom - lookat);
+            u = unit_vector(cross(vup, w));
+            v = cross(w, u);
 
             auto viewport_u = u * view_width;
-            auto viewport_v = v * view_height;
+            auto viewport_v = -v * view_height;
             auto viewport_upper_left = eye - focal_length*w - 0.5*viewport_u - 0.5*viewport_v;
 
             pixel_width = viewport_u / image_width;
