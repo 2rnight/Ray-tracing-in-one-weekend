@@ -7,6 +7,7 @@
 #include "vec3.h"
 #include "color.h"
 #include "material.h"
+#include <cmath>
 
 class camera{
     public:
@@ -14,6 +15,12 @@ class camera{
         double aspect_radio = 16.0/9.0;
         int sample_per_pixel = 10;
         int max_depth = 10;
+
+        point3 lookfrom = point3(0,0,0);
+        point3 lookat = point3(0,0,-1);
+        vec3 vup = vec3(0,1,0);
+
+        double vfov = 90;
 
         void rander(const hittable& world){
             initialize();
@@ -45,20 +52,27 @@ class camera{
         vec3 pixel_width;
         point3 eye;
         double pixel_sample_scale;
+        vec3 w,u,v;
 
         void initialize(){
             image_height = int(image_width/aspect_radio);
             image_height = (image_height < 1) ? 1 : image_height;
             pixel_sample_scale = 1.0/sample_per_pixel;
 
-            eye = point3(0,0,0);
-            auto view_height =2.0 ;
-            auto view_width = view_height * (double(image_width) / image_height);
-            auto focal_length = 1.0;
 
-            auto viewport_u = vec3(view_width,0,0);
-            auto viewport_v = vec3(0,-view_height,0);
-            auto viewport_upper_left = vec3(0,0,-focal_length)-0.5*viewport_u -0.5*viewport_v;
+            eye = lookfrom;
+            auto focal_length = 1.0;
+            auto theta = degrees_to_radians(vfov);
+            auto view_height =2*std::tan(theta/2)*focal_length;
+            auto view_width = view_height * (double(image_width) / image_height);
+            
+            w = unit_vector(lookat - lookfrom);
+            u = unit_vector(cross(w, vup));
+            v = cross(u, w);
+
+            auto viewport_u = u * view_width;
+            auto viewport_v = v * view_height;
+            auto viewport_upper_left = eye - focal_length*w - 0.5*viewport_u - 0.5*viewport_v;
 
             pixel_width = viewport_u / image_width;
             pixel_height = viewport_v / image_height;
