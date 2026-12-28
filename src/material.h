@@ -77,13 +77,13 @@ class dielectric : public material{
                         double tmp_refraction_index = record.front_face? (1/refraction_index):refraction_index;
 
                         vec3 ray_in_direction = unit_vector(ray_in.direction());
-                        double cos_theta = std::fmin(dot(ray_in_direction, record.normal), 1);
+                        double cos_theta = std::fmin(dot(-ray_in_direction, record.normal), 1);
                         double sin_theta = std::sqrt(1-cos_theta*cos_theta);
 
                         bool cannot_refract = (tmp_refraction_index*sin_theta)>1;
                         vec3 tmp_vec3;
 
-                        if (cannot_refract || reflectance(cos_theta, refraction_index)>random_double()) {
+                        if (cannot_refract || reflectance(cos_theta, tmp_refraction_index)>random_double()) {
                             tmp_vec3 = reflect(ray_in_direction, record.normal);
                         }else {
                             tmp_vec3 = refract(ray_in_direction, record.normal,tmp_refraction_index);
