@@ -127,7 +127,7 @@ public:
     inline vec3 refract(const vec3& uv,const vec3& n,double etai_over_etat){
         double cos_theta =std::fmin(dot(-uv,n),1);
         auto r_out_perp = etai_over_etat*(uv+cos_theta*n);
-        auto r_out_parallel = std::sqrt(1 - dot(r_out_perp, r_out_perp))*n;
+        auto r_out_parallel = -std::sqrt(std::fabs(1 - dot(r_out_perp, r_out_perp)))*n;
         return r_out_perp + r_out_parallel;
     }
     
