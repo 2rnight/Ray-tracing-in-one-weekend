@@ -63,3 +63,24 @@ class metal : public material{
         color albedo;
         double fuzz;
 };
+class dielectric : public material{
+    public:
+        dielectric(double reflectionindex):refraction_index(reflectionindex){}
+
+        bool scatter(const ray & ray_in,
+                     const hit_record &record,
+                     color & attenuation,
+                     ray & scattered) const override{
+                        attenuation = color(1,1,1);
+                        double tmp_refraction_index = record.front_face? (1/refraction_index):refraction_index;
+
+                        vec3 unit_ray_in = unit_vector(ray_in.direction());
+                        vec3 refracted = refract(unit_ray_in, record.normal,tmp_refraction_index);
+                        
+                        scattered = ray(record.p,refracted);
+                        return true;
+                     }
+
+    private:
+        double refraction_index;
+};
