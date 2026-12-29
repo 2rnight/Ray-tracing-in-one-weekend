@@ -95,7 +95,7 @@ class camera{
             vec3 offset = sample_square();
             vec3 sample = pixel00loc + (i+offset.x())*pixel_width + (j+offset.y())*pixel_height;
             vec3 o = (defocus_angle <=0) ? eye : defocus_disk_sample();
-            vec3 d = sample - eye;
+            vec3 d = sample - o;
 
             return ray(o,d);
         }
