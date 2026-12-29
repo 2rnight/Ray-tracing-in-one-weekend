@@ -55,7 +55,6 @@ int main(){
     world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.4, material_bubble));
     world.add(make_shared<sphere>(point3( 1.0,    0.0, -1.0),   0.5, material_right));
 
-
     camera cam;
     cam.image_width = 400;
     cam.aspect_radio = 16.0/9.0;
@@ -66,6 +65,9 @@ int main(){
     cam.lookfrom = point3(-2,2,1);
     cam.lookat   = point3(0,0,-1);
     cam.vup      = vec3(0,1,0);
+
+    cam.defocus_angle = 10.0;
+    cam.focus_dist    = 3.4;
 
     cam.rander(world);
 

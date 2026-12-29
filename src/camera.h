@@ -22,6 +22,9 @@ class camera{
 
         double vfov = 90;
 
+        double defocus_angle = 0;
+        double focus_dist = 10;
+
         void rander(const hittable& world){
             initialize();
 
@@ -54,6 +57,11 @@ class camera{
         double pixel_sample_scale;
         vec3 w,u,v;
 
+        vec3 defocus_disk_u;
+        vec3 defocus_disk_v;
+        
+
+
         void initialize(){
             image_height = int(image_width/aspect_radio);
             image_height = (image_height < 1) ? 1 : image_height;
@@ -61,9 +69,9 @@ class camera{
 
 
             eye = lookfrom;
-            auto focal_length = (lookat-lookfrom).length();
+            
             auto theta = degrees_to_radians(vfov);
-            auto view_height =2*std::tan(theta/2)*focal_length;
+            auto view_height =2*std::tan(theta/2)*focus_dist;
             auto view_width = view_height * (double(image_width) / image_height);
             
             w = unit_vector(lookfrom - lookat);
@@ -72,25 +80,37 @@ class camera{
 
             auto viewport_u = u * view_width;
             auto viewport_v = -v * view_height;
-            auto viewport_upper_left = eye - focal_length*w - 0.5*viewport_u - 0.5*viewport_v;
+            auto viewport_upper_left = eye - focus_dist*w - 0.5*viewport_u - 0.5*viewport_v;
 
             pixel_width = viewport_u / image_width;
             pixel_height = viewport_v / image_height;
             pixel00loc = viewport_upper_left+ pixel_height/2 + pixel_width/2;
+
+            auto defocus_radius = focus_dist * std::tan(degrees_to_radians(defocus_angle/2));
+            defocus_disk_u = u * defocus_radius;
+            defocus_disk_v = v * defocus_radius;
+
         }
         ray get_ray(int i,int j){
             vec3 offset = sample_square();
             vec3 sample = pixel00loc + (i+offset.x())*pixel_width + (j+offset.y())*pixel_height;
+            vec3 o = (defocus_angle <=0) ? eye : defocus_disk_sample();
             vec3 d = sample - eye;
-            return ray(eye,d);
+
+            return ray(o,d);
         }
 
         vec3 sample_square() const{
             return vec3(random_double()-0.5,random_double()-0.5,0);
         }
 
+        point3 defocus_disk_sample()const{
+            auto tmp = random_in_unit_disk();
+            return eye + tmp[0] * defocus_disk_u +tmp[1] * defocus_disk_v;
+        }
+
         color ray_color(const ray& r ,const int depth ,const hittable& world)const{
-            if(depth < 0){
+            if(depth <= 0){
                 return color(0,0,0);
             }
             hit_record tmp_record;
