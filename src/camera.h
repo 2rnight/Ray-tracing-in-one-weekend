@@ -8,6 +8,11 @@
 #include "color.h"
 #include "material.h"
 #include <cmath>
+#include <cstddef>
+#include <vector>
+#include <atomic>
+#include <thread>
+
 
 class camera{
     public:
@@ -32,20 +37,65 @@ class camera{
             std::cout << image_width << " " << image_height << "\n";
             std::cout << 255 << "\n";
 
-            for (int j =0 ; j< image_height;j++){
-                std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
+            std::atomic<int> next_row(0);
+            std::atomic<int> rows_done(0);
 
-                for (int i =0 ; i< image_width;i++){
+            unsigned int thread_count = std::thread::hardware_concurrency();
+            std::clog << "Thread count: " << thread_count << "\n";
 
-                    color c = color(0,0,0);
-                    for (int samplecount = 0;samplecount < sample_per_pixel ; samplecount++) {
-                        ray r = get_ray(i, j);
-                        c += ray_color(r,max_depth ,world)*pixel_sample_scale;
+            std::vector<std::thread> pool;
+            
+            for (size_t t = 0; t < thread_count; t++){
+                pool.emplace_back([this, &next_row, &rows_done, &world, t](){
+                    while (true) {
+
+                        int current_row = next_row.fetch_add(1);
+
+                        if(current_row >= image_height) break;
+
+                        for (int current_col =0; current_col < image_width; current_col++){
+
+                            color c = color(0,0,0);
+                            for (int samplecount = 0;samplecount < sample_per_pixel ; samplecount++) {
+                                ray r = get_ray(current_col, current_row);
+                                c += ray_color(r, max_depth, world) * pixel_sample_scale;
+                            }
+                            int bufferindex = current_row * image_width + current_col;
+                            framebuffer[bufferindex] = c;
+                            
+                        }
+                        int completed = rows_done++;
+                        std::clog << "\rScanlines remaining: " << (image_height - completed) << ' ' << std::flush;
+
                     }
-
-                    write_color(std::cout,c);
-                }
+                });
             }
+
+            
+            for (auto& worker: pool){
+                worker.join();
+            }
+
+
+            // for (int j =0 ; j< image_height;j++){
+            //     std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
+
+            //     for (int i =0 ; i< image_width;i++){
+
+            //         color c = color(0,0,0);
+            //         for (int samplecount = 0;samplecount < sample_per_pixel ; samplecount++) {
+            //             ray r = get_ray(i, j);
+            //             c += ray_color(r,max_depth ,world)*pixel_sample_scale;
+            //         }
+            //         int bufferindex = j * image_width + i;
+            //         framebuffer[bufferindex] = c;
+            //     }
+            // }
+
+            for(color c:framebuffer){
+                write_color(std::cout,c);
+            }
+            
             std::clog << "\rDone.                 \n";
 }
     private:
@@ -59,6 +109,8 @@ class camera{
 
         vec3 defocus_disk_u;
         vec3 defocus_disk_v;
+
+        std::vector<color> framebuffer;
         
 
 
@@ -67,6 +119,7 @@ class camera{
             image_height = (image_height < 1) ? 1 : image_height;
             pixel_sample_scale = 1.0/sample_per_pixel;
 
+            framebuffer.resize(image_height*image_width);
 
             eye = lookfrom;
             

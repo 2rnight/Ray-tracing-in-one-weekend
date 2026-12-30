@@ -6,6 +6,8 @@
 #include "vec3.h"
 #include "camera.h"
 #include "material.h"
+#include <chrono>
+#include <iostream>
 
 color ray_color(const ray& r,const hittable_list& world){
     hit_record tmp_record;
@@ -20,6 +22,8 @@ color ray_color(const ray& r,const hittable_list& world){
 }
 
 int main(){
+
+
 
     hittable_list world;
 
@@ -64,7 +68,7 @@ int main(){
     world.add(make_shared<sphere>(point3(4, 1, 0), 1.0, material3));
 
     camera cam;
-    cam.image_width = 1200;
+    cam.image_width = 400;
     cam.aspect_radio = 16.0/9.0;
     cam.sample_per_pixel = 10;
     cam.max_depth = 10;
@@ -77,7 +81,12 @@ int main(){
     cam.defocus_angle = 0.6;
     cam.focus_dist    = 10.0;
 
+    auto starttime = std::chrono::steady_clock::now();
     cam.rander(world);
+    auto endtime = std::chrono::steady_clock::now();
+    std::chrono::duration<double> spendtime = endtime-starttime;
+
+    std::clog<<"spendtime is " << spendtime.count() <<" seconds \n";
 
     return 0;
 }
